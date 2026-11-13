@@ -97,7 +97,6 @@ If $2n = p + p'$ with $p, p' \in \mathbb{P}_g^-$, then $2n + g$ and $2n + 2g$ ar
 Requires Python 3.
 
 ```bash
-git clone https://github.com/BekhtiWissal/1729.git
 cd 1729
 python 1729.py
 ```
