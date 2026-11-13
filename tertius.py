@@ -8,8 +8,6 @@ log = logging.getLogger(__name__)
 
 _stop_requested = False
 
-MARGIN = 1_000_000      # sieve headroom above LIMIT, for case (B): 2n + p'
-
 
 def _request_stop(signum, frame):
     global _stop_requested
@@ -18,7 +16,7 @@ def _request_stop(signum, frame):
 
 
 def setup_logging(start: int, limit: int) -> str:
-    log_file = f"tertius_conjecture_{start}_{limit}.log"
+    log_file = f"twin_or_cousin_conjecture_{start}_{limit}.log"
     logging.basicConfig(
         level=logging.INFO,
         format="%(message)s",
@@ -31,7 +29,7 @@ def setup_logging(start: int, limit: int) -> str:
 
 
 def checkpoint_path(start: int, limit: int) -> str:
-    return f"tertius_conjecture_checkpoint_{start}_{limit}.json"
+    return f"twin_or_cousin_conjecture_checkpoint_{start}_{limit}.json"
 
 
 def load_checkpoint(start: int, limit: int):
@@ -54,8 +52,9 @@ def save_checkpoint(start: int, limit: int, next_n: int, solutions_count: int, f
 
 
 def sieve(limit: int):
-    """is_prime over [0, limit + MARGIN + 8]: case (B) probes above the limit."""
-    top = limit + MARGIN + 8
+    """is_prime over [0, limit + 8]: the headroom lets a prime just below the
+    limit still be recognised as a member via a partner above it."""
+    top = limit + 8
     is_prime = bytearray([1]) * (top + 1)
     is_prime[0:2] = b"\x00\x00"
     for i in range(2, int(top ** 0.5) + 1):
@@ -64,22 +63,29 @@ def sieve(limit: int):
     return is_prime
 
 
-def check_addition(n, is_prime):
-    """(A) 2n = p + p' with p or p' a lower cousin member. No lists used."""
+def is_twin_member(p, is_prime):
+    return is_prime[p] and (is_prime[p + 2] or (p >= 2 and is_prime[p - 2]))
+
+
+def is_cousin_member(p, is_prime):
+    return is_prime[p] and (is_prime[p + 4] or (p >= 4 and is_prime[p - 4]))
+
+
+def check_twin(n, is_prime):
+    """2n = p + p' with both summands twin members."""
     for p in range(3, n // 2 + 1, 2):
         q = n - p
-        if is_prime[p] and is_prime[q] and (is_prime[p + 4] or is_prime[q + 4]):
+        if is_twin_member(p, is_prime) and is_twin_member(q, is_prime):
             return (p, q)
     return None
 
 
-def check_subtraction(n, is_prime, top):
-    """(B) 2n = p - p' with p' an upper cousin member. No lists used."""
-    pp = 7
-    while n + pp <= top:
-        if is_prime[pp] and is_prime[pp - 4] and is_prime[n + pp]:
-            return (n + pp, pp)
-        pp += 2
+def check_cousin(n, is_prime):
+    """2n = p + p' with both summands cousin members."""
+    for p in range(3, n // 2 + 1, 2):
+        q = n - p
+        if is_cousin_member(p, is_prime) and is_cousin_member(q, is_prime):
+            return (p, q)
     return None
 
 
@@ -100,23 +106,18 @@ def verify(start: int, limit: int):
         return solutions_count, failures
 
     is_prime = sieve(limit)
-    top = len(is_prime) - 1
 
     total = (limit - start) // 2 + 1
     checkpoint_every = max(1, total // 200)
 
     step = 0
     for n in range(resume_n, limit + 1, 2):
-        if n % 3 != 1:                       # residue restriction: skip 2n = 1 (mod 3)
-            add = check_addition(n, is_prime)
-            sub = check_subtraction(n, is_prime, top)
-            if add and sub:                  # success only if BOTH cases have witnesses
-                solutions_count += 1
-            else:
-                which = ("A+B" if not add and not sub
-                         else ("A (addition)" if not add else "B (subtraction)"))
-                failures.append(n)
-                log.info(f"{n}: NO witness for case {which} (FAILURE)")
+        found = check_twin(n, is_prime) or check_cousin(n, is_prime)
+        if found:
+            solutions_count += 1
+        else:
+            failures.append(n)
+            log.info(f"{n}: NO twin-twin nor cousin-cousin decomposition (FAILURE)")
 
         step += 1
         if step % checkpoint_every == 0 or n == limit or _stop_requested:
@@ -141,17 +142,17 @@ def main():
     if len(args) >= 2:
         start, limit = args[0], args[1]
     elif len(args) == 1:
-        start, limit = 6, args[0]
+        start, limit = 2, args[0]
     else:
-        start, limit = 6, 1000
+        start, limit = 2, 1000
 
     log_file = setup_logging(start, limit)
     solutions_count, failures = verify(start, limit)
 
-    log.info(f"\nChecked even integers from {start} to {limit} with 2n != 1 (mod 3)")
-    log.info("Case A: 2n = p + p', p or p' in P4^- (lower cousin member)")
-    log.info("Case B: 2n = p - p', p' in P4^+ (upper cousin member)")
-    log.info("Both cases must hold; a number fails if either case has no witness.\n")
+    log.info(f"\nChecked even integers from {start} to {limit}")
+    log.info("Twin pairs: |p - q| = 2.  Cousin pairs: |p - q| = 4.")
+    log.info("Both summands must come from the SAME class; a mixed "
+             "decomposition does not count.\n")
 
     log.info(f"Solutions found: {solutions_count}")
 
