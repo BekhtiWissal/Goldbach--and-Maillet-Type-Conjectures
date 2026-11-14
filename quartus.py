@@ -2,15 +2,13 @@ import sys, time
 import numpy as np
 from numba import njit, prange, set_num_threads
 
-# For each even E, seek some gap g in {2, 4} and a sum of two g-pair
-# members with at least one lower member. Report failures of this existence.
 N_MAX    = int(sys.argv[1]) if len(sys.argv) > 1 else 50_000_000
 if len(sys.argv) > 2:
     set_num_threads(int(sys.argv[2]))
 E_MAX    = 2 * N_MAX
-Q_BOUND  = 2_000_000          # small-summand search bound B
-SEG_N    = 5_000_000          # how many n per block
-MARGIN   = 5                  # twin/cousin flags need +-4 lookahead
+Q_BOUND  = 2_000_000         
+SEG_N    = 5_000_000         
+MARGIN   = 5                  
 
 # ---------- base sieve (numpy) ----------
 def simple_sieve(limit):
