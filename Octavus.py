@@ -1,5 +1,6 @@
 import json
 import logging
+import math
 import os
 import signal
 import sys
@@ -29,7 +30,8 @@ def setup_logging(start: int, limit: int) -> str:
 
 
 def checkpoint_path(start: int, limit: int) -> str:
-    return f"gap8_both_prime_conjecture_checkpoint_{start}_{limit}.json"
+    # Keep pre-fix results separate so they cannot bypass the corrected sieve.
+    return f"gap8_both_prime_conjecture_checkpoint_v2_{start}_{limit}.json"
 
 
 def load_checkpoint(start: int, limit: int):
@@ -54,7 +56,7 @@ def save_checkpoint(start: int, limit: int, next_n: int, solutions_count: int, f
 def sieve(limit: int):
     is_prime = bytearray([1]) * (limit + 9)
     is_prime[0:2] = b"\x00\x00"
-    for i in range(2, int(limit ** 0.5) + 1):
+    for i in range(2, math.isqrt(limit + 8) + 1):
         if is_prime[i]:
             is_prime[i * i:: i] = bytearray(len(is_prime[i * i:: i]))
     return is_prime
@@ -67,6 +69,8 @@ def gap8_members(is_prime, limit: int):
 
 
 def verify(start: int, limit: int):
+    if start < 2 or start % 2 or limit < start:
+        raise ValueError("start must be even and at least 2; limit must be >= start.")
     checkpoint = load_checkpoint(start, limit)
     if checkpoint:
         resume_n = checkpoint["next_n"]
