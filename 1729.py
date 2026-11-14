@@ -2,8 +2,8 @@
 import time
 
 N_MIN, N_MAX   = 10_000_000_000, 1_000_000_000_000
-CANDIDATE_ROOM = 3_000_000_000               # search room for p' above 2n
-LIMIT          = 2 * N_MAX 
+CANDIDATE_ROOM = 3_000_000_000               # minimum search room for subtrahends
+LIMIT          = 2 * N_MAX + CANDIDATE_ROOM + 5  # exclusive; also covers 2n+4
 
 def sieve(limit):
     s = bytearray([1]) * limit
@@ -34,7 +34,7 @@ print(f"setup: {time.time()-t0:.2f}s  "
       f"({len(upper_twins)} P2+, {len(upper_cousins)} P4+, {len(lower_twins)} P2^- candidates)")
 
 def witness(E, table):
-    """Smallest viable q with q + E prime, i.e. 2n = (q+E) - q. None if exhausted."""
+    """Smallest viable q with q + E prime and q + E < LIMIT; None if unresolved."""
     for q in table[E % 3]:
         if q + E >= LIMIT:
             return None
@@ -53,12 +53,13 @@ for n in range(N_MIN, N_MAX + 1):
         case1 += 1
         continue
     if E % 3 == 0:
-        fail_mod3.append(E)                       # extra mod-3 claim broken
+        fail_mod3.append(E)                       # no upper-twin witness within sieve
     q_cousin = witness(E, UC)                     # fallback: P4+ case
     if q_cousin is None:
         fail_main.append(E)
         continue
     case2 += 1
+    # Companion checks apply only to this bounded upper-cousin fallback.
     p2 = witness(E, LT)                           # 2n     = p1 - p2, p2 in P2^-
     p4 = witness(E + 4, LT)                       # 2(n+2) = p3 - p4, p4 in P2^-
     if p2 is None or p4 is None:
@@ -66,8 +67,9 @@ for n in range(N_MIN, N_MAX + 1):
 
 print(f"main loop: {time.time()-t0:.2f}s\n")
 print(f"Checked n = {N_MIN} .. {N_MAX}  (2n up to {2*N_MAX})")
+print(f"Prime-search bound: p < {LIMIT}; exhausted searches remain unresolved.")
 print(f"  resolved by P2+ (first case)         : {case1}")
 print(f"  resolved by P4+ fallback (second case): {case2}")
-print(f"  MAIN violations (neither case)        : {fail_main[:10] or 'NONE'}")
-print(f"  mod-3 claim violations                : {fail_mod3[:10] or 'NONE'}")
-print(f"  simultaneous-pattern violations       : {fail_simul[:10] or 'NONE'}")
+print(f"  MAIN unresolved (neither case)        : {fail_main[:10] or 'NONE'}")
+print(f"  mod-3 claim unresolved                : {fail_mod3[:10] or 'NONE'}")
+print(f"  fallback companions unresolved        : {fail_simul[:10] or 'NONE'}")
