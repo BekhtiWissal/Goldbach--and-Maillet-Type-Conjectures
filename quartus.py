@@ -2,6 +2,8 @@ import sys, time
 import numpy as np
 from numba import njit, prange, set_num_threads
 
+# For each even E, seek some gap g in {2, 4} and a sum of two g-pair
+# members with at least one lower member. Report failures of this existence.
 N_MAX    = int(sys.argv[1]) if len(sys.argv) > 1 else 50_000_000
 if len(sys.argv) > 2:
     set_num_threads(int(sys.argv[2]))
@@ -46,8 +48,8 @@ def sieve_segment(lo, hi, base_primes, out):
     n = hi - lo
     for i in range(n):
         out[i] = 1
-    if lo == 0:
-        out[0] = 0; out[1] = 0
+    for i in range(min(n, max(0, 2 - lo))):
+        out[i] = 0                            # every integer below 2 is nonprime
     for p in base_primes:
         if p * p >= hi:
             break
@@ -66,7 +68,13 @@ def scan_block(E0, nE, lo, isp, tw_q, tw_lo, co_q, co_lo, suspects):
         E = E0 + 2 * k
         r = E % 3
         found = False
-        if r != 2:                                   # twin case allowed
+        # The exceptional lower member 3 survives the usual residue exclusions.
+        x3 = E - 3 - lo
+        if r == 2:
+            found = bool(isp[x3] and isp[x3 + 2])      # (3,5) and (E-3,E-1)
+        elif r == 1:
+            found = bool(isp[x3] and isp[x3 + 4])      # (3,7) and (E-3,E+1)
+        if not found and r != 2:                      # ordinary twin case
             for j in range(len(tw_q)):
                 q = tw_q[j]
                 if 2 * q > E:
@@ -126,10 +134,10 @@ def recheck(E):
         if not s[q]:
             continue
         x = E - q
-        if r != 2 and memberS(q, 2) and member(x, 2):
+        if (r != 2 or q == 3) and memberS(q, 2) and member(x, 2):
             if (q + 2 < len(s) and s[q + 2]) or win[x - plo + 2]:
                 return True
-        if r != 1 and memberS(q, 4) and member(x, 4):
+        if (r != 1 or q == 3) and memberS(q, 4) and member(x, 4):
             if (q + 4 < len(s) and s[q + 4]) or win[x - plo + 4]:
                 return True
     return False
