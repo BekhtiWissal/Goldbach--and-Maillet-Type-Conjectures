@@ -22,6 +22,10 @@ def human(nbytes: int) -> str:
 def report_cache(path: str) -> np.ndarray:
     size = os.path.getsize(path)
     sieve = np.load(path, mmap_mode="r")
+    if sieve.ndim != 1 or sieve.dtype != np.bool_:
+        raise ValueError("Sieve cache must be a one-dimensional boolean .npy array.")
+    if sieve.size < 5 or not np.array_equal(sieve[:5], [False, False, True, True, False]):
+        raise ValueError("Sieve cache must contain correct primality flags for 0 through 4.")
     n = len(sieve)
     print("=" * 70)
     print("SIEVE CACHE")
@@ -29,11 +33,10 @@ def report_cache(path: str) -> np.ndarray:
     print(f"  size on disk    : {human(size)}")
     print(f"  dtype, length   : {sieve.dtype}, {n:,} entries")
     print(f"  valid indices   : 0 .. {n - 1:,}")
-    print(f"  primality known up to : {n - 1:,}")
-    print(f"  largest even 2n verifiable (needs summands <= 2n) : "
-          f"{(n - 1) // 2 * 2:,}")
-    if sieve.dtype != np.bool_:
-        print("  WARNING: expected a boolean array; this file is not one.")
+    print(f"  cached primality flags up to : {n - 1:,}")
+    print(f"  largest even 2n supported (needs prime flags through 2n+4) : "
+          f"{max(0, (n - 5) // 2 * 2):,}")
+    print("  Cache shape and initial flags checked; remaining flags must come from a trusted sieve.")
     return sieve
 
 
@@ -42,9 +45,8 @@ def report_checkpoints(directory: str) -> None:
     print("=" * 70)
     print("CHECKPOINTS FOUND NEXT TO THE CACHE")
     if not found:
-        print("  none -- no verification run recorded any progress.")
-        print("  (The sieve was written, but the checking loop never "
-              "reached its first block.)")
+        print("  none found; this script does not write checkpoints.")
+        print("  Their absence does not establish whether a verification run occurred.")
         return
     for f in found:
         try:
@@ -132,12 +134,11 @@ def main():
     report_checkpoints(os.path.dirname(os.path.abspath(args.sieve)))
 
     limit = args.limit
+    if args.report_only:
+        return
     if limit + 4 > len(sieve) - 1:
         sys.exit(f"\nERROR: cache knows primality only to {len(sieve) - 1:,}, "
                  f"but verifying to {limit:,} needs it to {limit + 4:,}.")
-    if args.report_only:
-        return
-
     members = build_members(sieve, limit)
     failures, checked = find_failures(members, limit)
 
