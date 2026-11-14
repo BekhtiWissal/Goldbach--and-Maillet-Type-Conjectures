@@ -30,7 +30,8 @@ def setup_logging(start: int, limit: int) -> str:
 
 
 def checkpoint_path(start: int, limit: int) -> str:
-    return f"sexy_prime_conjecture_checkpoint_{start}_{limit}.json"
+    # Keep pre-fix results separate so they cannot bypass the corrected coverage.
+    return f"sexy_prime_conjecture_checkpoint_v2_{start}_{limit}.json"
 
 
 def load_checkpoint(start: int, limit: int):
@@ -68,6 +69,8 @@ def sexy_members(primes):
 
 
 def verify(start: int, limit: int):
+    if start < 2 or start % 2 or limit < start:
+        raise ValueError("start must be even and at least 2; limit must be >= start.")
     checkpoint = load_checkpoint(start, limit)
     if checkpoint:
         resume_n = checkpoint["next_n"]
@@ -83,7 +86,7 @@ def verify(start: int, limit: int):
         log.info("Checkpoint shows this range is already complete.")
         return solutions_count, failures
 
-    primes = sieve(limit)
+    primes = sieve(limit + 6)                      # pair partners may exceed limit
     members = sexy_members(primes)
     member_set = set(members)
 
