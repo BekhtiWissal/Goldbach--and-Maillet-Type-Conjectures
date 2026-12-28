@@ -1,6 +1,4 @@
-# 1729
-
-**Representations of even integers by primes from prime pairs at a fixed gap**
+# Goldbach- and Maillet-Type Conjectures: Even Integers as Sums and Differences of Prime Pairs
 
 This repository contains the verification code for nine conjectures on writing even integers as sums or differences of primes that belong to prime pairs at a fixed even gap $g \in \{2, 4, 6, 8\}$ (twin, cousin, sexy and gap-8 primes), including the consecutive restriction at gap 6.
 
