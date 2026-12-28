@@ -1,8 +1,8 @@
 
 import time
 
-N_MIN, N_MAX   = 10_000_000_000, 1_000_000_000_000
-CANDIDATE_ROOM = 3_000_000_000               # minimum search room for subtrahends
+N_MIN, N_MAX   = 10_000_000, 1_000_000_000
+CANDIDATE_ROOM = 3_000_000               # minimum search room for subtrahends
 LIMIT          = 2 * N_MAX + CANDIDATE_ROOM + 5  # exclusive; also covers 2n+4
 
 def sieve(limit):
