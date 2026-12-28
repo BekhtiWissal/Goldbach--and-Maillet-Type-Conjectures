@@ -4,10 +4,10 @@ This repository contains the verification code for nine conjectures on writing e
 
 The conjectures extend the Zwillinger–Dubner twin-prime Goldbach statement in two ways:
 
-1. **Differences as well as sums.** An even integer $2n$ is described both by $2n = p + p'$ and by $2n = p - p'$.
+1. **Differences as well as sums.** An even integer $2n$ is described both by $2n = p + p'$ and by $2n = p - p'$, as in Maillet's conjecture that every even integer is a difference of two primes.
 2. **Lower vs upper member.** Each prime is labelled by whether it is the smaller or larger member of its pair. A congruence modulo 3 ties this label to the residue of $2n$ and decides which representations are possible.
 
-All nine conjectures have been verified for every even integer $10 < 2n \le 2 \cdot 10^{10}$.
+All nine conjectures have been verified for every even integer $10 < 2n \le 10^{10}$.
 
 ---
 
@@ -39,10 +39,10 @@ $$
 | Script | Conjecture | Statement (for $2n > 10$ unless stated) | Exceptions found |
 |---|---|---|---|
 | `primos.py` | **Primos** | $2n = p - p'$ with $p' \in \mathbb{P}_2$ | 0 |
-| `Secondus.py` | **Secondus** | For $2n \not\equiv 1 \pmod 3$: a sum representation exists with one summand in $\mathbb{P}_4^-$, and a difference representation exists with $p' \in \mathbb{P}_4^+$ | 0 |
-| `tertius.py` | **Tertius** | $2n = p + p'$ with $p, p' \in \mathbb{P}_2$ or $p, p' \in \mathbb{P}_4$ | 1 — $\{908\}$ |
-| `quartus.py` | **Quārtus** | For $g \in \{2,4\}$: if $2n$ is a sum of two members of $\mathbb{P}_g$, it is such a sum with at least one summand in $\mathbb{P}_g^-$ | 20 |
-| `1729.py` | **1729** | $2n = p - p'$ with $p' \in \mathbb{P}_2^+$ or $p' \in \mathbb{P}_4^+$ | 0 |
+| `Secondus.py` | **Secondus** | For $2n \not\equiv 1 \pmod 3$: if $2n$ is a sum of two primes, it is such a sum with one summand in $\mathbb{P}_4^-$; if $2n$ is a difference of two primes, it is such a difference with $p' \in \mathbb{P}_4^+$ | 0 |
+| `tertius.py` | **Tertius** | Every $2n > 908$ is $p + p'$ with $p, p' \in \mathbb{P}_2$ or $p, p' \in \mathbb{P}_4$ | 1 — $\{908\}$ |
+| `quartus.py` | **Quārtus** | Every $2n > 4204$ is $p + p'$ with $p, p' \in \mathbb{P}_g$ for some $g \in \{2,4\}$ and at least one summand in $\mathbb{P}_g^-$ | 20 |
+| `1729.py` | **1729** | $2n = p - p'$ with $p' \in \mathbb{P}_2^+$ or $p' \in \mathbb{P}_4^+$; when only the cousin case holds, also $2n = p_1 - p_2$ and $2n + 4 = p_3 - p_4$ with $p_2, p_4 \in \mathbb{P}_2^-$; when $2n \equiv 0 \pmod 3$, the twin case alone suffices | 0 |
 | `Sextus.py` | **Sextus** | Every $2n > 2952$ is $p + p'$ with $p, p' \in \mathbb{P}_4$ | 34 |
 | `Septimus.py` | **Septimus** | Every $2n \ge 10$ is $p + p'$ with $p, p' \in \mathbb{P}_6$ | 0 |
 | `Octavus.py` | **Octāvus** | Every $2n > 2324$ is $p + p'$ with $p, p' \in \mathbb{P}_8$ | 20 |
@@ -60,7 +60,7 @@ $$
 2n = p - p' \quad\Longrightarrow\quad 2n + g = p - (p' - g).
 $$
 
-Each representation hands one down to a neighbouring even integer, so the even integers are linked together by steps made of twin and cousin pairs.
+Each representation thus gives a single hop to a neighbouring even integer, and Conjecture 1729 supplies a new representation, hence a new hop, at every even integer; the even integers are linked together by steps made of twin and cousin pairs.
 
 ### Neighbour-shift lemma
 
@@ -84,22 +84,21 @@ If $2n = p + p'$ with $p, p' \in \mathbb{P}_g^-$, then $2n + g$ and $2n + 2g$ ar
 
 ## Verification method
 
-- **Range:** every even integer $10 < 2n \le 2 \cdot 10^{10}$.
-- **Primality:** deterministic Miller–Rabin with bases $\{2, 3, 5, 7, 11, 13\}$, which is exact for all integers below $3.4 \times 10^{12}$, so there is no probabilistic error over the range.
-- **Densities:** observed pair counts are compared against the Hardy–Littlewood Conjecture B predictions. Gap-6 pairs are predicted (and observed) to be twice as frequent as pairs at gaps 2, 4 and 8.
+- **Range:** every even integer $10 < 2n \le 10^{10}$.
+- **Primality:** sieve of Eratosthenes (segmented for large ranges), which is exact, so there is no probabilistic error over the range.
+- **Densities:** the paper (Section 5) compares observed pair counts against the Hardy–Littlewood Conjecture B predictions; gap-6 pairs are predicted (and observed) to be twice as frequent as pairs at gaps 2, 4 and 8. These counts are not computed by the scripts in this repository.
 
 ---
 
 ## Usage
 
-Requires Python 3.
+Requires Python 3, with `numpy` (for `Sextus.py`, `Secondus.py` and `quartus.py`) and `numba` (for `quartus.py`).
 
 ```bash
-cd 1729
 python 1729.py
 ```
 
-Each script checks one conjecture; run the one matching the conjecture you want to test (see the table above).
+Each script checks one conjecture; run the one matching the conjecture you want to test (see the table above). The range is set by command-line arguments, or, for `primos.py` and `1729.py`, by the constants at the top of the file.
 
 ---
 
@@ -111,4 +110,3 @@ Each script checks one conjecture; run the one matching the conjecture you want 
 - E. Maillet, L'intermédiaire des mathématiciens 12 (1905), p. 108.
 - G. H. Hardy and J. E. Littlewood, *Some problems of 'Partitio Numerorum' III*, Acta Math. 44 (1923), 1–70.
 - OEIS [A007534](https://oeis.org/A007534), [A133802](https://oeis.org/A133802), [A005597](https://oeis.org/A005597).
-
