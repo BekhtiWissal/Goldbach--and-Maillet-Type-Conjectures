@@ -110,5 +110,7 @@ Each script checks one conjecture; run the one matching the conjecture you want 
 
 - H. Dubner, *Twin prime conjectures*, J. Recreational Math. 30 (1999–2000), 199–205.
 - D. Zwillinger, *A Goldbach conjecture using twin primes*, Math. Comp. 33 (1979), 1071.
+- E. Maillet, L'interm\'ediaire des math\'ematiciens 12 (1905), p. 108.
 - G. H. Hardy and J. E. Littlewood, *Some problems of 'Partitio Numerorum' III*, Acta Math. 44 (1923), 1–70.
 - OEIS [A007534](https://oeis.org/A007534), [A133802](https://oeis.org/A133802), [A005597](https://oeis.org/A005597).
+
